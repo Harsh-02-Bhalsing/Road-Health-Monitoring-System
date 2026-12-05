@@ -1,0 +1,22 @@
+{
+  "camera_height_m": 1.2,
+  "scale_m_per_unit": 2246.727279100276,
+  "scale_method": "camera_height (unvalidated prototype)",
+  "potholes": [
+    {
+      "pothole_id": 1,
+      "yolo_confidence": 0.438,
+      "depth_cm": 1.19,
+      "length_m": 2.094,
+      "width_m": 0.843,
+      "area_m2": 1.4192,
+      "volume_m3": 0.00046,
+      "mask_pixels": 1051903,
+      "plane_inlier_ratio": 0.198,
+      "plane_rms_m": 0.0051,
+      "confidence_score": 50,
+      "confidence": "LOW",
+      "scale_validated": false
+    }
+  ]
+}

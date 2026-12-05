@@ -1,0 +1,45 @@
+{
+  "image": "pot.jpeg",
+  "image_size": [
+    960,
+    1280
+  ],
+  "intrinsics_mode": "calibrated",
+  "camera_height_m": 1.2,
+  "scale_m_per_unit": 4931.2388141404,
+  "scale_method": "camera_height (unvalidated prototype)",
+  "potholes": [
+    {
+      "pothole_id": 1,
+      "yolo_confidence": 0.71,
+      "depth_cm": 1.28,
+      "length_m": 0.858,
+      "width_m": 0.854,
+      "area_m2": 0.9482,
+      "volume_m3": 0.00473,
+      "mask_pixels": 56581,
+      "plane_inlier_ratio": 0.683,
+      "plane_rms_m": 0.0048,
+      "confidence_score": 50,
+      "confidence": "LOW",
+      "intrinsics_mode": "calibrated",
+      "scale_validated": false
+    },
+    {
+      "pothole_id": 2,
+      "yolo_confidence": 0.634,
+      "depth_cm": 2.0,
+      "length_m": 1.143,
+      "width_m": 1.075,
+      "area_m2": 1.5327,
+      "volume_m3": 0.00713,
+      "mask_pixels": 85788,
+      "plane_inlier_ratio": 0.533,
+      "plane_rms_m": 0.005,
+      "confidence_score": 50,
+      "confidence": "LOW",
+      "intrinsics_mode": "calibrated",
+      "scale_validated": false
+    }
+  ]
+}

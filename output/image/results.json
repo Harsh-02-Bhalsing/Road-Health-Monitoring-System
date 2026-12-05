@@ -1,0 +1,29 @@
+{
+  "image": "image.jpg",
+  "image_size": [
+    612,
+    408
+  ],
+  "intrinsics_mode": "approximate",
+  "camera_height_m": 1.2,
+  "scale_m_per_unit": 4646.622630869209,
+  "scale_method": "camera_height (unvalidated prototype)",
+  "potholes": [
+    {
+      "pothole_id": 1,
+      "yolo_confidence": 0.796,
+      "depth_cm": 18.97,
+      "length_m": 1.552,
+      "width_m": 0.852,
+      "area_m2": 0.6889,
+      "volume_m3": 0.11455,
+      "mask_pixels": 12187,
+      "plane_inlier_ratio": 0.306,
+      "plane_rms_m": 0.0054,
+      "confidence_score": 40,
+      "confidence": "LOW",
+      "intrinsics_mode": "approximate",
+      "scale_validated": false
+    }
+  ]
+}

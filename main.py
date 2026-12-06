@@ -2,6 +2,7 @@ import cv2
 import torch
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 # YOLO
 from ultralytics import YOLO
@@ -12,7 +13,7 @@ from ultralytics import YOLO
 # ============================================================
 
 IMAGE_PATH = "image.jpg"
-YOLO_MODEL_PATH = "best.pt"
+YOLO_MODEL_PATH = str(Path(__file__).resolve().parent.parent / "best.pt")
 
 OUTPUT_MASK = "pothole_mask.png"
 OUTPUT_DEPTH = "depth_map.png"

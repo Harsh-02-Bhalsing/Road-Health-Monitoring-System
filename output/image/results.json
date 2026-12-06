@@ -5,25 +5,41 @@
     408
   ],
   "intrinsics_mode": "approximate",
+  "depth_model": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Large-hf",
   "camera_height_m": 1.2,
-  "scale_m_per_unit": 4646.622630869209,
-  "scale_method": "camera_height (unvalidated prototype)",
+  "road_plane": {
+    "raw_model_camera_height_m": 3.49,
+    "scale_factor": 0.3438,
+    "camera_pitch_deg": 17.7,
+    "inlier_ratio": 0.964,
+    "warnings": []
+  },
+  "scale_method": "road plane at camera_height (unvalidated prototype)",
   "potholes": [
     {
       "pothole_id": 1,
-      "yolo_confidence": 0.796,
-      "depth_cm": 18.97,
-      "length_m": 1.552,
-      "width_m": 0.852,
-      "area_m2": 0.6889,
-      "volume_m3": 0.11455,
-      "mask_pixels": 12187,
-      "plane_inlier_ratio": 0.306,
-      "plane_rms_m": 0.0054,
-      "confidence_score": 40,
+      "yolo_confidence": 0.709,
+      "depth_cm": 24.95,
+      "mean_depth_cm": 20.26,
+      "length_m": 2.783,
+      "width_m": 2.315,
+      "area_m2": 3.6943,
+      "volume_m3": 0.61771,
+      "distance_m": 4.68,
+      "mask_pixels": 13113,
+      "on_road_fraction": 1.0,
+      "plane_source": "local",
+      "plane_tilt_deg": 0.2,
+      "plane_inlier_ratio": 0.576,
+      "plane_rms_m": 0.0059,
+      "flags": [
+        "approximate_intrinsics"
+      ],
+      "confidence_score": 65,
       "confidence": "LOW",
       "intrinsics_mode": "approximate",
       "scale_validated": false
     }
-  ]
+  ],
+  "rejected_detections": []
 }

@@ -32,6 +32,9 @@ import traceback
 from pathlib import Path
 
 import cv2
+import matplotlib
+matplotlib.use("Agg")             # save figures to file, no window needed
+import matplotlib.pyplot as plt
 import numpy as np
 import torch
 import open3d as o3d
@@ -427,7 +430,7 @@ def measure_pothole(inst, depth_m, heights, road_px, union_mask, K, n_g, idx, th
     mesh.vertices = o3d.utility.Vector3dVector(quad)
     mesh.triangles = o3d.utility.Vector3iVector([[0, 1, 2], [0, 2, 3], [2, 1, 0], [3, 2, 0]])
     mesh.paint_uniform_color([0.3, 0.6, 1.0])
-    return (result, pcd, mesh), None
+    return (result, pcd, mesh, (v, u, np.clip(depth_below, 0, None))), None
 
 
 # ============================================================
@@ -448,6 +451,33 @@ def draw_overlay(img_bgr, labelled):
         cv2.putText(ov, text, org, cv2.FONT_HERSHEY_SIMPLEX, fs, (0, 0, 0), int(4 * fs) + 1)
         cv2.putText(ov, text, org, cv2.FONT_HERSHEY_SIMPLEX, fs, color, max(1, int(2 * fs)))
     return ov
+
+
+def save_summary(path, img_bgr, mask_overlay, depth_m, heights, pothole_depth_m,
+                 accepted_union, depth_overlay, max_d):
+    rgb = lambda im: cv2.cvtColor(im, cv2.COLOR_BGR2RGB)
+    fig, ax = plt.subplots(2, 3, figsize=(16, 10))
+    panels = [
+        (rgb(img_bgr), "Original road image", None, {}),
+        (rgb(mask_overlay), "YOLO detections (green kept, red rejected)", None, {}),
+        (np.clip(depth_m, 0, MAX_SCENE_DEPTH_M), "Metric depth (m)", "Depth (m)",
+         {"cmap": "inferno_r"}),
+        (np.clip(heights * 100, -15, 15), "Height above road plane (cm)", "Height (cm)",
+         {"cmap": "turbo", "vmin": -15, "vmax": 15}),
+        (np.ma.masked_where(~accepted_union, pothole_depth_m * 100),
+         "Pothole depth below road (cm)", "Depth (cm)",
+         {"cmap": "inferno", "vmin": 0, "vmax": max_d * 100}),
+        (rgb(depth_overlay), "Pothole depth overlay", None, {}),
+    ]
+    for a, (im, title, cbar, kw) in zip(ax.ravel(), panels):
+        shown = a.imshow(im, **kw)
+        a.set_title(title)
+        a.axis("off")
+        if cbar:
+            fig.colorbar(shown, ax=a, fraction=0.046, pad=0.04, label=cbar)
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
 
 
 def process_image(path, models, device, args, out_dir):
@@ -493,6 +523,7 @@ def process_image(path, models, device, args, out_dir):
 
     results, rejected, labelled, geoms = [], [], [], [scene]
     accepted_union = np.zeros((h, w), bool)
+    pothole_depth_m = np.zeros((h, w), np.float32)
     for i, inst in enumerate(instances, start=1):
         m = inst["mask"]
         tol = ON_ROAD_MAX_HEIGHT_M + ON_ROAD_REL_TOL * depth_m[m]
@@ -511,15 +542,31 @@ def process_image(path, models, device, args, out_dir):
                              "reason": reason})
             labelled.append((m, (0, 0, 255), f"#{i} rejected"))
             continue
-        res, pcd, mesh = out
+        res, pcd, mesh, (pv, pu, pdepth) = out
         results.append(res)
         geoms += [pcd, mesh]
         accepted_union |= m
+        pothole_depth_m[pv, pu] = np.maximum(pothole_depth_m[pv, pu], pdepth)
         labelled.append((m, (0, 200, 0), f"#{i} {res['depth_cm']:.1f}cm {res['confidence']}"))
         o3d.io.write_point_cloud(os.path.join(out_dir, f"pothole_{i}.ply"), pcd)
 
+    mask_overlay = draw_overlay(img_bgr, labelled)
     cv2.imwrite(os.path.join(out_dir, "pothole_mask.png"), accepted_union.astype(np.uint8) * 255)
-    cv2.imwrite(os.path.join(out_dir, "mask_overlay.jpg"), draw_overlay(img_bgr, labelled))
+    cv2.imwrite(os.path.join(out_dir, "mask_overlay.jpg"), mask_overlay)
+
+    # Depth below the road, inside accepted potholes only (black = not a pothole)
+    max_d = max(float(np.percentile(pothole_depth_m[accepted_union], 99)), 0.01) \
+        if accepted_union.any() else 0.01
+    pd8 = (np.clip(pothole_depth_m / max_d, 0, 1) * 255).astype(np.uint8)
+    pothole_color = cv2.applyColorMap(pd8, cv2.COLORMAP_INFERNO)
+    pothole_color[~accepted_union] = 0
+    cv2.imwrite(os.path.join(out_dir, "pothole_depth.png"), pothole_color)
+    depth_overlay = img_bgr.copy()
+    depth_overlay[accepted_union] = (0.35 * img_bgr[accepted_union]
+                                     + 0.65 * pothole_color[accepted_union]).astype(np.uint8)
+    cv2.imwrite(os.path.join(out_dir, "pothole_depth_overlay.png"), depth_overlay)
+    save_summary(os.path.join(out_dir, "summary.png"), img_bgr, mask_overlay, depth_m,
+                 heights, pothole_depth_m, accepted_union, depth_overlay, max_d)
 
     report = {
         "image": os.path.basename(path),

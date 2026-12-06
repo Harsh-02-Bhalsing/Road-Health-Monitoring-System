@@ -1,0 +1,51 @@
+{
+  "image": "img1.jpg",
+  "image_size": [
+    4000,
+    3000
+  ],
+  "intrinsics_mode": "calibrated",
+  "depth_model": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Large-hf",
+  "camera_height_m": 1.2,
+  "road_plane": {
+    "raw_model_camera_height_m": 5.227,
+    "scale_factor": 0.2296,
+    "camera_pitch_deg": 34.4,
+    "inlier_ratio": 0.468,
+    "warnings": [
+      "bottom of image is not a clean plane: road scale is unreliable"
+    ]
+  },
+  "scale_method": "road plane at camera_height (unvalidated prototype)",
+  "potholes": [
+    {
+      "pothole_id": 1,
+      "yolo_confidence": 0.853,
+      "depth_cm": 4.62,
+      "mean_depth_cm": 1.94,
+      "length_m": 1.23,
+      "width_m": 0.95,
+      "area_m2": 0.9114,
+      "volume_m3": 0.01264,
+      "distance_m": 2.04,
+      "mask_pixels": 1019995,
+      "on_road_fraction": 1.0,
+      "plane_source": "local",
+      "plane_tilt_deg": 4.7,
+      "plane_inlier_ratio": 0.432,
+      "plane_rms_m": 0.0032,
+      "flags": [],
+      "confidence_score": 85,
+      "confidence": "MEDIUM",
+      "intrinsics_mode": "calibrated",
+      "scale_validated": false
+    }
+  ],
+  "rejected_detections": [
+    {
+      "detection_id": 2,
+      "yolo_confidence": 0.342,
+      "reason": "not on the road surface (0% of mask near road plane, median height +0.29 m)"
+    }
+  ]
+}

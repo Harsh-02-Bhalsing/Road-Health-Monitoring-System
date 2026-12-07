@@ -37,7 +37,7 @@ from ultralytics import YOLO
 # CONFIGURATION
 # ============================================================
 
-IMAGE_PATH = "pot2.jpeg"          # a file OR a folder of images
+IMAGE_PATH = "input/img1.jpg"          # a file OR a folder of images
 YOLO_MODEL_PATH = "best.pt"
 OUTPUT_DIR = "output"
 

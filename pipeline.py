@@ -1,13 +1,14 @@
 """
 Road Health Monitoring - Full pipeline (any image size, single image or folder)
 
-Image -> (undistort) -> YOLO segmentation -> MiDaS -> scale recovery
+Image -> (undistort) -> YOLO segmentation -> Depth Anything V2 -> scale recovery
       -> 3D point cloud (Open3D) -> RANSAC road plane -> pothole geometry
       -> confidence flags
 
 Usage:
   python pothole_3d_pipeline.py --image road.jpg --model best.pt --camera_height 1.20
   python pothole_3d_pipeline.py --image test_images/ --model best.pt --camera_height 1.20
+  python pothole_3d_pipeline.py --image road.jpg --depth_model base   # small | base | large
 
 INTRINSICS (how the camera matrix is chosen for each image):
   * 4:3 landscape or 3:4 portrait image -> assumed to come from the calibrated
@@ -16,7 +17,7 @@ INTRINSICS (how the camera matrix is chosen for each image):
     of view, NO undistortion, results flagged "approximate" and confidence LOW.
   Use --uncalibrated for any 4:3 image that did NOT come from your calibrated phone.
 
-IMPORTANT: MiDaS output is relative inverse depth, NOT metres. The scale is
+IMPORTANT: Depth Anything V2 (relative) output is inverse depth, NOT metres. The scale is
 recovered from the camera height you pass in (prototype assumption). Validate
 against physically measured potholes before trusting any number in centimetres.
 """
@@ -31,18 +32,29 @@ import cv2
 import numpy as np
 import torch
 import open3d as o3d
+from PIL import Image
+from transformers import AutoImageProcessor, AutoModelForDepthEstimation
 from ultralytics import YOLO
 
 # ============================================================
 # CONFIGURATION
 # ============================================================
 
-IMAGE_PATH = "pot2.jpeg"          # a file OR a folder of images
+IMAGE_PATH = "input/harsh_camera/img10.jpg"          # a file OR a folder of images
 YOLO_MODEL_PATH = "best.pt"
-OUTPUT_DIR = "output"
+OUTPUT_DIR = "v2_output"
+
+# Depth Anything V2 (relative-depth checkpoints, Hugging Face transformers format)
+# Small is Apache-2.0; Base/Large are CC-BY-NC-4.0 (non-commercial) per the project page.
+DEPTH_MODELS = {
+    "small": "depth-anything/Depth-Anything-V2-Small-hf",
+    "base": "depth-anything/Depth-Anything-V2-Base-hf",
+    "large": "depth-anything/Depth-Anything-V2-Large-hf",
+}
+DEFAULT_DEPTH_MODEL = "large"
 
 # Height of the camera optical centre above the road, in metres. MEASURE IT.
-CAMERA_HEIGHT_M = 1.20
+CAMERA_HEIGHT_M = 0.6
 
 # Calibration (chessboard run, CALIB_FIX_K3 + zero tangential distortion)
 CALIB_W, CALIB_H = 4000, 3000
@@ -84,7 +96,7 @@ def size_thresholds(h, w):
 # ============================================================
 
 def load_and_prepare(path, force_uncalibrated=False, hfov_deg=None):
-    # EXIF orientation applied -> the image is upright for YOLO / MiDaS
+    # EXIF orientation applied -> the image is upright for YOLO / the depth model
     img = cv2.imread(path, cv2.IMREAD_COLOR)
     if img is None:
         raise FileNotFoundError(f"Could not load image: {path}")
@@ -125,14 +137,14 @@ def load_and_prepare(path, force_uncalibrated=False, hfov_deg=None):
 # 2. MODELS (loaded once, reused for every image)
 # ============================================================
 
-def load_models(yolo_path, device):
+def load_models(yolo_path, depth_key, device):
     print("Loading YOLO...")
     yolo = YOLO(yolo_path)
-    print("Loading MiDaS (DPT_Hybrid)...")
-    midas = torch.hub.load("intel-isl/MiDaS", "DPT_Hybrid")
-    midas.to(device).eval()
-    transform = torch.hub.load("intel-isl/MiDaS", "transforms").dpt_transform
-    return yolo, midas, transform
+    repo = DEPTH_MODELS[depth_key]
+    print(f"Loading Depth Anything V2 ({repo})...")
+    processor = AutoImageProcessor.from_pretrained(repo)
+    depth_model = AutoModelForDepthEstimation.from_pretrained(repo).to(device).eval()
+    return yolo, depth_model, processor
 
 
 def run_yolo(model, img_bgr, device, min_mask):
@@ -156,12 +168,14 @@ def run_yolo(model, img_bgr, device, min_mask):
     return instances
 
 
-def run_midas(midas, transform, img_bgr, device):
+def run_depth(depth_model, processor, img_bgr, device):
+    """Depth Anything V2 (relative): returns a disparity-like map, bigger = closer."""
     h, w = img_bgr.shape[:2]
     rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
-    batch = transform(rgb).to(device)
+    inputs = processor(images=Image.fromarray(rgb), return_tensors="pt")
+    inputs = {k: v.to(device) for k, v in inputs.items()}
     with torch.no_grad():
-        pred = midas(batch)
+        pred = depth_model(**inputs).predicted_depth          # (1, H', W')
         pred = torch.nn.functional.interpolate(
             pred.unsqueeze(1), size=(h, w), mode="bicubic", align_corners=False
         ).squeeze()
@@ -169,7 +183,7 @@ def run_midas(midas, transform, img_bgr, device):
 
 
 def disparity_to_unit_depth(disparity):
-    """MiDaS predicts inverse depth (bigger = closer) up to an unknown scale."""
+    """The depth model predicts inverse depth (bigger = closer) up to an unknown scale."""
     eps = 1e-4 * float(disparity.max())
     return 1.0 / np.maximum(disparity, eps)
 
@@ -353,7 +367,7 @@ def measure_pothole(mask, yolo_conf, depth_m, union_mask, K, idx, th, mode):
 # ============================================================
 
 def process_image(path, models, device, args, out_dir):
-    yolo, midas, transform = models
+    yolo, depth_model, processor = models
     os.makedirs(out_dir, exist_ok=True)
 
     img_bgr, K, mode = load_and_prepare(path, args.uncalibrated, args.hfov)
@@ -373,10 +387,10 @@ def process_image(path, models, device, args, out_dir):
     ov[union] = (0.5 * ov[union] + 0.5 * np.array([0, 0, 255])).astype(np.uint8)
     cv2.imwrite(os.path.join(out_dir, "mask_overlay.jpg"), ov)
 
-    disparity = run_midas(midas, transform, img_bgr, device)
+    disparity = run_depth(depth_model, processor, img_bgr, device)
     unit_depth = disparity_to_unit_depth(disparity)
     d8 = cv2.normalize(disparity, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
-    cv2.imwrite(os.path.join(out_dir, "midas_disparity.png"),
+    cv2.imwrite(os.path.join(out_dir, "depth_disparity.png"),
                 cv2.applyColorMap(d8, cv2.COLORMAP_INFERNO))
 
     scale = recover_scale(unit_depth, masks, K, args.camera_height, th)
@@ -409,6 +423,7 @@ def process_image(path, models, device, args, out_dir):
     report = {
         "image": os.path.basename(path),
         "image_size": [w, h],
+        "depth_model": DEPTH_MODELS[args.depth_model],
         "intrinsics_mode": mode,
         "camera_height_m": args.camera_height,
         "scale_m_per_unit": float(scale),
@@ -449,6 +464,8 @@ def main():
     ap.add_argument("--model", default=YOLO_MODEL_PATH)
     ap.add_argument("--camera_height", type=float, default=CAMERA_HEIGHT_M,
                     help="camera height above road in metres (measure it!)")
+    ap.add_argument("--depth_model", choices=list(DEPTH_MODELS), default=DEFAULT_DEPTH_MODEL,
+                    help="Depth Anything V2 size: small (Apache-2.0), base or large (non-commercial)")
     ap.add_argument("--uncalibrated", action="store_true",
                     help="image is NOT from the calibrated phone: use approximate intrinsics")
     ap.add_argument("--hfov", type=float, default=None,
@@ -461,7 +478,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print("Device:", device)
     images = collect_images(args.image)
-    models = load_models(args.model, device)
+    models = load_models(args.model, args.depth_model, device)
 
     summary = []
     for i, path in enumerate(images, start=1):
@@ -487,3 +504,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+

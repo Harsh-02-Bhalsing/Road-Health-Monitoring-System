@@ -1,0 +1,7 @@
+[
+  {
+    "image": "img1.jpg",
+    "status": "failed",
+    "error": "YOLO found no pothole masks (is best.pt a -seg model?)."
+  }
+]

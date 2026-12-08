@@ -1,0 +1,49 @@
+{
+  "image": "pot.jpeg",
+  "image_size": [
+    960,
+    1280
+  ],
+  "depth_model": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Base-hf",
+  "intrinsics_mode": "calibrated",
+  "camera_height_m": 1.2,
+  "scale_method": "metric model, no scale recovery (height check only)",
+  "applied_scale_factor": 1.0,
+  "implied_camera_height_m": 4.644,
+  "height_ratio_implied_over_measured": 3.87,
+  "height_check_plane_inlier_ratio": 0.993,
+  "potholes": [
+    {
+      "pothole_id": 1,
+      "yolo_confidence": 0.71,
+      "depth_cm": 5.24,
+      "length_m": 3.745,
+      "width_m": 3.723,
+      "area_m2": 22.7726,
+      "volume_m3": 0.01215,
+      "mask_pixels": 56581,
+      "plane_inlier_ratio": 0.259,
+      "plane_rms_m": 0.0051,
+      "confidence_score": 50,
+      "confidence": "LOW",
+      "intrinsics_mode": "calibrated",
+      "scale_validated": false
+    },
+    {
+      "pothole_id": 2,
+      "yolo_confidence": 0.634,
+      "depth_cm": 6.05,
+      "length_m": 5.211,
+      "width_m": 4.357,
+      "area_m2": 34.3852,
+      "volume_m3": 0.08381,
+      "mask_pixels": 85788,
+      "plane_inlier_ratio": 0.236,
+      "plane_rms_m": 0.0052,
+      "confidence_score": 50,
+      "confidence": "LOW",
+      "intrinsics_mode": "calibrated",
+      "scale_validated": false
+    }
+  ]
+}

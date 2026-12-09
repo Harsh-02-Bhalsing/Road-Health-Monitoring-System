@@ -45,7 +45,7 @@ from ultralytics import YOLO
 # ============================================================
 
 IMAGE_PATH = "input/harsh_camera/img1.jpg"          # a file OR a folder of images
-YOLO_MODEL_PATH = "best.pt"
+YOLO_MODEL_PATH = "models/best.pt"
 OUTPUT_DIR = "output_metric"
 
 # Depth Anything V2 METRIC OUTDOOR checkpoints (Hugging Face transformers format).

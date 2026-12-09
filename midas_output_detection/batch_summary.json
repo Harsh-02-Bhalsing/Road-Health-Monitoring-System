@@ -1,0 +1,32 @@
+[
+  {
+    "image": "img10.jpg",
+    "status": "ok",
+    "intrinsics_mode": "calibrated",
+    "potholes": [
+      {
+        "pothole_id": 1,
+        "bounding_box_xyxy": [
+          1031,
+          2362,
+          2739,
+          3290
+        ],
+        "yolo_confidence": 0.926,
+        "depth_cm": 0.56,
+        "average_bbox_depth_m": 1.0965,
+        "length_m": 1.118,
+        "width_m": 0.607,
+        "area_m2": 0.706,
+        "volume_m3": 0.00105,
+        "bbox_pixels": 1585024,
+        "plane_inlier_ratio": 0.587,
+        "plane_rms_m": 0.0051,
+        "confidence_score": 75,
+        "confidence": "MEDIUM",
+        "intrinsics_mode": "calibrated",
+        "scale_validated": false
+      }
+    ]
+  }
+]

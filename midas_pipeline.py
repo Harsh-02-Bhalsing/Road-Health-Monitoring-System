@@ -38,7 +38,7 @@ from ultralytics import YOLO
 # ============================================================
 
 IMAGE_PATH = "input/harsh_camera/img10.jpg"          # a file OR a folder of images
-YOLO_MODEL_PATH = "best.pt"
+YOLO_MODEL_PATH = "models/best.pt"
 OUTPUT_DIR = "midas_output"
 
 # Height of the camera optical centre above the road, in metres. MEASURE IT.

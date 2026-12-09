@@ -1,0 +1,40 @@
+{
+  "image": "E:\\FINAL Project\\Road-Health-Monitoring-System\\input\\image.jpg",
+  "status": "ok",
+  "output_directory": "E:\\FINAL Project\\Road-Health-Monitoring-System\\output\\yolo11-batch\\image.jpg",
+  "image_size": [
+    612,
+    408
+  ],
+  "detection_count": 1,
+  "mask_pixels": 13113,
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.708797,
+      "xyxy": [
+        171.74,
+        168.9,
+        438.84,
+        249.91
+      ],
+      "mask_pixels": 13113
+    }
+  ],
+  "outputs": {
+    "mask": "pothole_mask.png",
+    "annotated_image": "yolo_result.jpg",
+    "depth": [
+      "depth_map.png",
+      "pothole_depth.png",
+      "pothole_depth_overlay.png"
+    ]
+  },
+  "relative_depth": {
+    "units": "MiDaS relative prediction; not metric depth",
+    "minimum": 1485.416138,
+    "median": 1710.293091,
+    "maximum": 2098.572021
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "model": "E:\\FINAL Project\\Road-Health-Monitoring-System\\best.pt",
+  "task": "segment",
+  "model_yaml": "yolo11m-seg.yaml",
+  "image": "E:\\FINAL Project\\Road-Health-Monitoring-System\\input\\image.jpg",
+  "image_size": [
+    612,
+    408
+  ],
+  "confidence_threshold": 0.25,
+  "device": "cpu",
+  "detections": [
+    {
+      "id": 1,
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.708797,
+      "xyxy": [
+        171.74,
+        168.9,
+        438.84,
+        249.91
+      ],
+      "mask_pixels": 13113
+    }
+  ]
+}

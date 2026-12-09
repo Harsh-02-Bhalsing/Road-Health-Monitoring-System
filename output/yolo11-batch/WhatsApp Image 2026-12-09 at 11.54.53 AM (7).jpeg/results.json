@@ -1,0 +1,19 @@
+{
+  "image": "E:\\FINAL Project\\Road-Health-Monitoring-System\\input\\WhatsApp Image 2026-12-09 at 11.54.53 AM (7).jpeg",
+  "status": "ok",
+  "output_directory": "E:\\FINAL Project\\Road-Health-Monitoring-System\\output\\yolo11-batch\\WhatsApp Image 2026-12-09 at 11.54.53 AM (7).jpeg",
+  "image_size": [
+    1200,
+    1600
+  ],
+  "detection_count": 0,
+  "mask_pixels": 0,
+  "detections": [],
+  "outputs": {
+    "mask": "pothole_mask.png",
+    "annotated_image": "yolo_result.jpg",
+    "depth": [
+      "depth_map.png"
+    ]
+  }
+}

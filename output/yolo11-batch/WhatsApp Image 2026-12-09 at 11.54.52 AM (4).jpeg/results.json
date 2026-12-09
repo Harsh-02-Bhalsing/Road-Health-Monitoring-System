@@ -1,0 +1,76 @@
+{
+  "image": "E:\\FINAL Project\\Road-Health-Monitoring-System\\input\\WhatsApp Image 2026-12-09 at 11.54.52 AM (4).jpeg",
+  "status": "ok",
+  "output_directory": "E:\\FINAL Project\\Road-Health-Monitoring-System\\output\\yolo11-batch\\WhatsApp Image 2026-12-09 at 11.54.52 AM (4).jpeg",
+  "image_size": [
+    1200,
+    1600
+  ],
+  "detection_count": 4,
+  "mask_pixels": 46267,
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.561053,
+      "xyxy": [
+        1050.47,
+        948.4,
+        1200.0,
+        1024.83
+      ],
+      "mask_pixels": 8653
+    },
+    {
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.512773,
+      "xyxy": [
+        511.39,
+        1376.76,
+        568.6,
+        1469.25
+      ],
+      "mask_pixels": 4142
+    },
+    {
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.339661,
+      "xyxy": [
+        744.62,
+        958.35,
+        1046.76,
+        988.56
+      ],
+      "mask_pixels": 8068
+    },
+    {
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.319832,
+      "xyxy": [
+        840.35,
+        808.67,
+        1198.55,
+        891.18
+      ],
+      "mask_pixels": 25404
+    }
+  ],
+  "outputs": {
+    "mask": "pothole_mask.png",
+    "annotated_image": "yolo_result.jpg",
+    "depth": [
+      "depth_map.png",
+      "pothole_depth.png",
+      "pothole_depth_overlay.png"
+    ]
+  },
+  "relative_depth": {
+    "units": "MiDaS relative prediction; not metric depth",
+    "minimum": 1485.015869,
+    "median": 1713.671509,
+    "maximum": 3002.429199
+  }
+}

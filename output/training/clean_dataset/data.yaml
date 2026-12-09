@@ -1,0 +1,7 @@
+path: E:/FINAL Project/Road-Health-Monitoring-System/output/training/clean_dataset
+train: train/images
+val: valid/images
+test: test/images
+nc: 1
+names:
+- pothole

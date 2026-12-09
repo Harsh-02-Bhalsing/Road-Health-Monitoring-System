@@ -1,0 +1,33 @@
+{
+  "source_datasets": [
+    "dataset_1",
+    "dataset_2"
+  ],
+  "output_dataset": "E:\\FINAL Project\\Road-Health-Monitoring-System\\output\\training\\clean_dataset",
+  "dataset_yaml": "E:\\FINAL Project\\Road-Health-Monitoring-System\\output\\training\\clean_dataset\\data.yaml",
+  "excluded_images_with_box_labels": {
+    "train": 20,
+    "valid": 8,
+    "test": 5
+  },
+  "excluded_exact_duplicates": {
+    "train": 12
+  },
+  "splits": {
+    "train": {
+      "images": 1217,
+      "pothole_polygons": 3244,
+      "empty_label_images": 46
+    },
+    "valid": {
+      "images": 392,
+      "pothole_polygons": 862,
+      "empty_label_images": 25
+    },
+    "test": {
+      "images": 399,
+      "pothole_polygons": 785,
+      "empty_label_images": 19
+    }
+  }
+}

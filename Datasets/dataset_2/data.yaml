@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 1
+names: ['pothole']
+
+roboflow:
+  workspace: harshads-workspace-5rfqj
+  project: pothole-segmentation-qrfpf-cuf5t
+  version: 1
+  license: CC BY 4.0
+  url: https://app.roboflow.com/harshads-workspace-5rfqj/pothole-segmentation-qrfpf-cuf5t/1
